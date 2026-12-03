@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b2c">
+<title>Petualangan Melewati Labirin Beracun — Daur Lisogenik</title>
+<style>
+:root{--bg:#071b2c;--panel:#102b40;--panel2:#163951;--cyan:#51e5dc;--lime:#b8f36b;--pink:#ff7ca8;--text:#effcff;--muted:#a9c5d3;--line:#2d566b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#17425a 0,#071b2c 48%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:800;color:#06212b;background:var(--cyan);box-shadow:0 4px 0 #1b8e8b;transition:.15s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}button.secondary{background:#294c62;color:var(--text);box-shadow:0 4px 0 #183348}button.good{background:var(--lime);box-shadow:0 4px 0 #638f31}button.danger{background:#ff9cb7;box-shadow:0 4px 0 #a54a68}
+header{max-width:1100px;margin:auto;padding:24px 20px 8px;text-align:center}header .eyebrow{color:var(--cyan);letter-spacing:.16em;font-size:.75rem;font-weight:900}h1{font-size:clamp(1.6rem,4vw,2.8rem);line-height:1.08;margin:8px 0}header p{color:var(--muted);margin:8px auto;max-width:760px}
+main{max-width:1100px;margin:0 auto;padding:16px 20px 40px}.panel{background:linear-gradient(145deg,#12344b,#0d2639);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 16px 40px #0004}
+.screen{display:none}.screen.active{display:block}.start-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.hero-art{min-height:250px;border-radius:16px;background:radial-gradient(circle at 50% 45%,#22647a,#102d43 62%,#0a1e30);display:grid;place-items:center;position:relative;overflow:hidden}.phage{font-size:6rem;filter:drop-shadow(0 0 18px #51e5dc);animation:float 3s ease-in-out infinite}.orbit{position:absolute;width:190px;height:190px;border:2px dashed #51e5dc66;border-radius:50%;animation:spin 15s linear infinite}.orbit:before,.orbit:after{content:"";position:absolute;width:14px;height:14px;background:var(--lime);border-radius:50%;top:12px;left:30px}.orbit:after{top:auto;left:auto;right:20px;bottom:25px;background:var(--pink)}@keyframes float{50%{transform:translateY(-12px)}}@keyframes spin{to{transform:rotate(360deg)}}
+.formgrid{display:grid;gap:12px}label{display:block;color:var(--muted);font-size:.88rem;font-weight:700;margin-bottom:5px}input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#071d2d;color:var(--text)}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.small{font-size:.85rem;color:var(--muted);line-height:1.5}.howto{margin-top:16px;padding:14px;background:#081f30;border:1px solid var(--line);border-radius:14px}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.stat{background:#0a2234;border:1px solid var(--line);border-radius:12px;padding:10px}.stat b{display:block;font-size:1.15rem;color:var(--lime)}.stat span{font-size:.75rem;color:var(--muted)}
+.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px}.gameboard{background:#061827;border:1px solid #2a5368;border-radius:16px;padding:10px;display:grid;place-items:center;min-height:360px}canvas{width:min(100%,560px);height:auto;image-rendering:pixelated;border-radius:8px}.side{display:flex;flex-direction:column;gap:12px}.info-card{background:#0a2234;border:1px solid var(--line);border-radius:14px;padding:14px}.info-card h3{margin:0 0 8px;color:var(--cyan);font-size:1rem}.progress{height:9px;background:#244255;border-radius:20px;overflow:hidden;margin-top:8px}.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));width:0;transition:.25s}.controls{display:grid;grid-template-columns:repeat(3,46px);gap:5px;justify-content:center;margin:10px auto}.controls button{padding:8px 0;border-radius:9px}.controls .blank{visibility:hidden}.mobile-note{text-align:center;font-size:.75rem;color:var(--muted)}
+.overlay{position:fixed;inset:0;background:#03111ddd;display:none;place-items:center;padding:16px;z-index:10}.overlay.show{display:grid}.modal{width:min(560px,100%);background:#102e43;border:1px solid #3a7187;border-radius:20px;padding:22px;box-shadow:0 20px 70px #0009}.modal h2{margin:0 0 8px;color:var(--cyan)}.modal p{color:#d1e5ed;line-height:1.5}.answers{display:grid;gap:9px;margin-top:14px}.answers button{text-align:left;background:#1d4961;color:var(--text);box-shadow:0 3px 0 #0b2638}.answers button.correct{background:#b8f36b;color:#102b20}.answers button.wrong{background:#ff9cb7;color:#421629}.feedback{margin-top:12px;padding:12px;border-radius:10px;background:#082235;color:#d9f6f3;min-height:48px}
+.end-score{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.scorebox{padding:18px;background:#0a2234;border:1px solid var(--line);border-radius:14px}.scorebox strong{font-size:2rem;color:var(--lime);display:block}
+footer{text-align:center;color:#7595a6;font-size:.78rem;padding:0 20px 24px}
+@media(max-width:760px){.start-grid,.game-layout{grid-template-columns:1fr}.hud{grid-template-columns:repeat(2,1fr)}.gameboard{min-height:280px}.side{display:grid;grid-template-columns:1fr 1fr}.side .info-card:first-child{grid-column:1/-1}.hero-art{min-height:180px}}
+@media(max-width:440px){main{padding:12px}.panel{padding:14px}.side{grid-template-columns:1fr}.side .info-card:first-child{grid-column:auto}.hud{gap:6px}.stat{padding:8px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">GAME PETUALANGAN BIOLOGI • KELAS X / FASE E</div>
+ <h1>🧪 Petualangan Melewati<br>Labirin Beracun</h1>
+ <p>Misi rahasia: ungkap perjalanan bakteriofag dalam daur lisogenik!</p>
+</header>
+<main>
+<section id="startScreen" class="screen active panel">
+ <div class="start-grid">
+  <div>
+   <h2>Selamat datang, Biologiwan Muda!</h2>
+   <p>Jelajahi labirin di dalam sel bakteri. Hindari ranjau, temukan pintu keluar, lalu pecahkan tantangan pada setiap tahap daur lisogenik.</p>
+   <div class="formgrid">
+    <div><label for="team1">Nama Kelompok 1</label><input id="team1" maxlength="24" value="Kelompok 1"></div>
+    <div><label for="team2">Nama Kelompok 2</label><input id="team2" maxlength="24" value="Kelompok 2"></div>
+   </div>
+   <div class="actions"><button id="startBtn">▶ MULAI PETUALANGAN</button><button class="secondary" id="howBtn">PETUNJUK</button><button class="secondary" id="materialBtn">MATERI SINGKAT</button></div>
+   <p class="small">Mode kompetisi: setiap kelompok mendapat giliran bermain selama maksimal 2 menit. Skor tertinggi menjadi pemenang.</p>
+  </div>
+  <div class="hero-art"><div class="orbit"></div><div class="phage">🦠</div></div>
+ </div>
+ <div class="howto" id="howText" hidden><b>Kontrol permainan</b><br>Komputer: gunakan tombol panah atau WASD untuk bergerak. Tekan spasi atau Enter saat berada di dekat objek/pintu. HP/tablet: gunakan tombol arah di layar. Kumpulkan simbol DNA, hindari ranjau hijau, dan dekati pintu bercahaya untuk menjawab tantangan.</div>
+ <div class="howto" id="materialText" hidden><b>Materi inti</b><br>Adsorpsi: virus menempel pada reseptor. Penetrasi: DNA bakteriofag masuk ke bakteri. Integrasi: DNA virus menyisip pada kromosom bakteri dan disebut profag. Replikasi: DNA profag ikut digandakan dan diwariskan saat bakteri membelah. Induksi dapat mengawali peralihan menuju daur litik. Sintesis, perakitan, dan lisis merupakan tahapan daur litik.</div>
+</section>
+
+<section id="gameScreen" class="screen">
+ <div class="hud">
+  <div class="stat"><span>KELOMPOK AKTIF</span><b id="activeTeam">—</b></div>
+  <div class="stat"><span>SKOR</span><b id="score">0</b></div>
+  <div class="stat"><span>WAKTU</span><b id="timer">02:00</b></div>
+  <div class="stat"><span>ENERGI</span><b id="energy">❤️❤️❤️</b></div>
+ </div>
+ <div class="panel game-layout">
+  <div>
+   <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 4px 10px"><div><b id="levelName">Level 1</b><div class="small" id="levelSub">Temukan pintu labirin</div></div><span class="small" id="levelCount">1 / 6</span></div>
+   <div class="gameboard"><canvas id="maze" width="560" height="400" aria-label="Labirin permainan"></canvas></div>
+   <div class="controls" aria-label="Kontrol layar">
+    <span class="blank"></span><button data-move="up" aria-label="Atas">▲</button><span class="blank"></span>
+    <button data-move="left" aria-label="Kiri">◀</button><button data-move="down" aria-label="Bawah">▼</button><button data-move="right" aria-label="Kanan">▶</button>
+   </div>
+   <div class="mobile-note">Dekati pintu 🟦 lalu tekan SPASI / ENTER atau tombol INTERAKSI.</div>
+  </div>
+  <aside class="side">
+   <div class="info-card"><h3>📡 Misi saat ini</h3><div id="mission">Jelajahi labirin dan temukan pintu keluar.</div><div class="progress"><i id="progressBar"></i></div><p class="small" id="progressText">Kemajuan 0%</p></div>
+   <div class="info-card"><h3>🧬 Koleksi</h3><div id="collect">0 / 1 simbol DNA</div><p class="small">Ambil simbol DNA sebelum menuju pintu.</p></div>
+   <div class="info-card"><h3>⚠️ Rintangan</h3><p class="small">Hindari ranjau beracun ☣. Setiap sentuhan mengurangi satu energi. Jika energi habis, giliran kelompok berakhir.</p></div>
+   <div class="info-card"><h3>⏸️ Kendali</h3><div class="actions" style="margin-top:8px"><button class="secondary" id="pauseBtn">JEDA</button><button class="secondary" id="restartTurnBtn">ULANGI GILIRAN</button></div></div>
+  </aside>
+ </div>
+</section>
+<section id="resultScreen" class="screen panel">
+ <h2 id="resultTitle">Petualangan selesai!</h2><p id="resultMessage"></p>
+ <div class="end-score">
+  <div class="scorebox"><span id="nameA">Kelompok 1</span><strong id="finalA">0</strong><small>poin</small></div>
+  <div class="scorebox"><span id="nameB">Kelompok 2</span><strong id="finalB">0</strong><small>poin</small></div>
+ </div>
+ <div class="howto" id="learningSummary"><b>Kesimpulan ilmiah</b><br>Dalam daur lisogenik, DNA virus terintegrasi sebagai profag, ikut bereplikasi bersama DNA bakteri, dan diwariskan kepada sel anak. Dalam kondisi tertentu dapat terjadi induksi menuju daur litik.</div>
+ <div class="actions"><button id="playAgainBtn">MAIN LAGI</button><button class="secondary" id="menuBtn">KEMBALI KE MENU</button></div>
+</section>
+</main>
+<div class="overlay" id="modalOverlay" role="dialog" aria-modal="true">
+ <div class="modal">
+  <h2 id="modalTitle">Tantangan</h2><p id="modalQuestion"></p>
+  <div class="answers" id="answerList"></div>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+  <div class="actions"><button id="continueBtn" class="good" hidden>LANJUTKAN</button></div>
+ </div>
+</div>
+<footer>Media pembelajaran Biologi • Daur lisogenik bakteriofag • Dibuat untuk kegiatan belajar kelas X</footer>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const canvas=$("maze"), ctx=canvas.getContext("2d");
+const TILE=40, COLS=14, ROWS=10;
+const levels=[
+ {name:"Gerbang Adsorpsi",sub:"Temukan reseptor pada permukaan bakteri",mission:"Kumpulkan simbol reseptor dan capai pintu. Virus harus menempel pada reseptor spesifik.",q:"Apa yang terjadi pada tahap adsorpsi?",a:["Virus menempel pada reseptor sel inang","DNA virus menyisip ke kromosom bakteri","Sel bakteri pecah dan melepas virus"],correct:0,ex:"Adsorpsi adalah perlekatan virus pada reseptor spesifik di permukaan sel inang.",points:10},
+ {name:"Labirin Penetrasi",sub:"Masuknya materi genetik virus",mission:"Temukan simbol DNA dan capai pintu di ujung labirin.",q:"Pada infeksi bakteriofag, apa yang masuk ke dalam sel bakteri saat penetrasi?",a:["Seluruh kapsid virus","Materi genetik (DNA) virus","Dinding sel bakteri"],correct:1,ex:"Bakteriofag menginjeksikan DNA ke dalam sel bakteri; kapsidnya tetap berada di luar.",points:10},
+ {name:"Ruang Integrasi Profag",sub:"Satukan DNA virus dengan kromosom bakteri",mission:"Kumpulkan potongan DNA lalu buka ruang integrasi.",q:"Apa sebutan bagi DNA virus yang telah terintegrasi pada kromosom bakteri?",a:["Kapsomer","Profag","Plasmid"],correct:1,ex:"DNA virus yang terintegrasi pada kromosom bakteri disebut profag.",points:15},
+ {name:"Ruang Pembelahan",sub:"Profag diwariskan ke sel anak",mission:"Aktifkan urutan pembelahan dan temukan jalan keluar.",q:"Apa yang terjadi pada profag ketika bakteri membelah diri dalam fase lisogenik?",a:["Profag ikut direplikasi dan diwariskan ke sel anak","Profag langsung menghancurkan bakteri","Profag berubah menjadi kapsid"],correct:0,ex:"DNA profag digandakan bersama DNA bakteri dan diteruskan ke sel-sel anak.",points:15},
+ {name:"Labirin Induksi",sub:"Pahami perubahan siklus",mission:"Cari jalan menuju pintu perubahan siklus.",q:"Apa yang dimaksud induksi pada daur lisogenik?",a:["Virus menempel pada reseptor","Profag keluar dari keadaan terintegrasi dan memasuki jalur litik","Bakteri membentuk dinding sel baru"],correct:1,ex:"Induksi adalah aktivasi profag untuk beralih menuju daur litik.",points:10},
+ {name:"Ruang Bonus Daur Litik",sub:"Bedakan tahapan litik dan lisogenik",mission:"Selesaikan misi akhir dan buktikan pemahamanmu.",q:"Manakah rangkaian yang merupakan tahapan daur litik?",a:["Integrasi – profag – pembelahan bakteri","Adsorpsi – penetrasi – integrasi – profag","Sintesis – perakitan – lisis"],correct:2,ex:"Sintesis komponen virus, perakitan virion, dan lisis merupakan tahapan daur litik.",points:15}
+];
+const maps=[
+["##############","#P....#.....D#","#.##..#.###..#","#....##...#..#","###......##..#","#...#..☣.....#","#.#.#.#####..#","#.#..........#","#...☣........#","##############"],
+["##############","#P...#......D#","#.#..#.####..#","#.#.....☣...##","#.#####.##...#","#.....#......#","###.#.####.#.#","#...#......#.#","#..☣.........#","##############"],
+["##############","#P....#.....D#","#.##..#.###..#","#....##...#..#","###......##..#","#...#..☣.....#","#.#.#.#####..#","#.#..........#","#...☣........#","##############"],
+["##############","#P...#......D#","#.#..#.####..#","#.#.....☣...##","#.#####.##...#","#.....#......#","###.#.####.#.#","#...#......#.#","#..☣.........#","##############"],
+["##############","#P....#.....D#","#.##..#.###..#","#....##...#..#","###......##..#","#...#..☣.....#","#.#.#.#####..#","#.#..........#","#...☣........#","##############"],
+["##############","#P...#......D#","#.#..#.####..#","#.#.....☣...##","#.#####.##...#","#.....#......#","###.#.####.#.#","#...#......#.#","#..☣.........#","##############"]
+];
+let teamNames=["Kelompok 1","Kelompok 2"], scores=[0,0], team=0, level=0, energy=3, timeLeft=120, timerId=null, paused=false, player={x:1,y:1}, maze=[], collected=false, answered=false, turnActive=false;
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+function parseMap(){maze=maps[level].map(row=>row.split(""));player={x:1,y:1};collected=false;answered=false;draw()}
+function draw(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  const t=maze[y][x], px=x*TILE,py=y*TILE;
+  ctx.fillStyle=t==="#"?"#173d53":"#0a2436";ctx.fillRect(px,py,TILE-2,TILE-2);
+  if(t==="#"){ctx.strokeStyle="#2b6074";ctx.strokeRect(px+3,py+3,TILE-8,TILE-8)}
+  if(t==="☣"){ctx.fillStyle="#b8f36b";ctx.font="25px sans-serif";ctx.textAlign="center";ctx.fillText("☣",px+19,py+27)}
+  if(t==="D"){ctx.fillStyle="#51e5dc";ctx.fillRect(px+8,py+5,22,30);ctx.fillStyle="#082331";ctx.fillRect(px+13,py+10,12,20);ctx.fillStyle="#fff";ctx.font="10px sans-serif";ctx.fillText("EXIT",px+19,py+24)}
+ }
+ // collectible appears at fixed reachable position
+ if(!collected){const spots=[[4,1],[3,3],[5,1],[4,1],[4,1],[3,1]],s=spots[level];ctx.font="26px sans-serif";ctx.textAlign="center";ctx.fillText("🧬",s[0]*TILE+19,s[1]*TILE+28)}
+ ctx.font="27px sans-serif";ctx.textAlign="center";ctx.fillText("🧑‍🔬",player.x*TILE+19,player.y*TILE+29);
+}
+function updateHUD(){
+ $("activeTeam").textContent=teamNames[team];$("score").textContent=scores[team];$("energy").textContent="❤️".repeat(energy)+"🖤".repeat(3-energy);
+ $("timer").textContent=`${String(Math.floor(timeLeft/60)).padStart(2,"0")}:${String(timeLeft%60).padStart(2,"0")}`;
+ $("levelName").textContent=levels[level].name;$("levelSub").textContent=levels[level].sub;$("levelCount").textContent=`${level+1} / 6`;
+ $("mission").textContent=levels[level].mission;$("collect").textContent=collected?"1 / 1 simbol DNA — terkumpul":"0 / 1 simbol DNA";
+ const pct=Math.round((level+(collected?.65:0))/6*100);$("progressBar").style.width=pct+"%";$("progressText").textContent=`Kemajuan ${pct}%`;
+}
+function startTimer(){clearInterval(timerId);timerId=setInterval(()=>{if(!paused&&turnActive){timeLeft--;updateHUD();if(timeLeft<=0)endTurn("Waktu habis!");}},1000)}
+function beginTurn(){level=0;energy=3;timeLeft=120;paused=false;turnActive=true;showScreen("gameScreen");parseMap();updateHUD();startTimer()}
+function move(dx,dy){if(!turnActive||paused||$("modalOverlay").classList.contains("show"))return;
+ const nx=player.x+dx,ny=player.y+dy;if(nx<0||ny<0||nx>=COLS||ny>=ROWS||maze[ny][nx]==="#")return;
+ player={x:nx,y:ny};const t=maze[ny][nx];
+ if(t==="☣"){maze[ny][nx]=".";energy--;if(energy<=0){draw();updateHUD();endTurn("Energi habis karena terkena ranjau.");return}}
+ const spots=[[4,1],[3,3],[5,1],[4,1],[4,1],[3,1]],s=spots[level];
+ if(!collected&&nx===s[0]&&ny===s[1]){collected=true;scores[team]+=5;showToast("Simbol DNA ditemukan! +5 poin.");}
+ draw();updateHUD();
+ if(t==="D"){if(!collected){showToast("Cari simbol DNA 🧬 terlebih dahulu!");return}openChallenge()}
+}
+function showToast(msg){$("modalTitle").textContent="Info misi";$("modalQuestion").textContent=msg;$("answerList").innerHTML="";$("feedback").textContent="";$("continueBtn").hidden=false;$("continueBtn").textContent="KEMBALI KE LABIRIN";$("continueBtn").onclick=()=>closeModal();$("modalOverlay").classList.add("show")}
+function openChallenge(){
+ if(answered)return;
+ const q=levels[level];$("modalTitle").textContent="🧩 Tantangan: "+q.name;$("modalQuestion").textContent=q.q;$("feedback").textContent="Pilih jawaban yang paling tepat.";
+ $("answerList").innerHTML="";$("continueBtn").hidden=true;
+ q.a.forEach((ans,i)=>{const b=document.createElement("button");b.textContent=String.fromCharCode(65+i)+". "+ans;b.onclick=()=>answer(i,b);$("answerList").appendChild(b)});
+ $("modalOverlay").classList.add("show");
+}
+function answer(i,btn){
+ if(answered)return;answered=true;const q=levels[level],buttons=[...$("answerList").children];
+ buttons.forEach((b,j)=>{b.disabled=true;if(j===q.correct)b.classList.add("correct")});if(i!==q.correct)btn.classList.add("wrong");
+ if(i===q.correct){scores[team]+=q.points;$("feedback").textContent="BENAR! +"+q.points+" poin. "+q.ex}
+ else{$("feedback").textContent="Belum tepat. "+q.ex}
+ $("continueBtn").hidden=false;$("continueBtn").textContent=level===5?"SELESAI":"LANJUT LEVEL";$("continueBtn").onclick=()=>{closeModal();if(level===5){endTurn("Semua misi berhasil diselesaikan!");return}level++;parseMap();updateHUD()};
+}
+function closeModal(){$("modalOverlay").classList.remove("show")}
+function endTurn(message){
+ if(!turnActive)return;turnActive=false;clearInterval(timerId);closeModal();
+ if(team===0){$("resultTitle").textContent="Giliran "+teamNames[0]+" selesai";$("resultMessage").textContent=message+" Sekarang giliran "+teamNames[1]+".";team=1;setTimeout(beginTurn,900)}
+ else{showResults(message)}
+}
+function showResults(message){showScreen("resultScreen");$("nameA").textContent=teamNames[0];$("nameB").textContent=teamNames[1];$("finalA").textContent=scores[0];$("finalB").textContent=scores[1];
+ let winner=scores[0]===scores[1]?"Hasil seri!":scores[0]>scores[1]?teamNames[0]+" menjadi pemenang!":teamNames[1]+" menjadi pemenang!";
+ $("resultTitle").textContent="🏆 Petualangan selesai!";$("resultMessage").textContent=message+" "+winner+" Skor ditentukan dari poin yang dikumpulkan kedua kelompok."}
+function resetGame(){teamNames=[$("team1").value.trim()||"Kelompok 1",$("team2").value.trim()||"Kelompok 2"];scores=[0,0];team=0;beginTurn()}
+document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};if(dirs[k]){e.preventDefault();move(...dirs[k])}if(k===" "||k==="enter"){e.preventDefault();if(turnActive&&!$("modalOverlay").classList.contains("show")){const t=maze[player.y]?.[player.x];if(t==="D"&&collected)openChallenge()}}});
+document.querySelectorAll("[data-move]").forEach(b=>{const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};b.addEventListener("click",()=>move(...d[b.dataset.move]))});
+$("startBtn").onclick=resetGame;$("howBtn").onclick=()=>{$("howText").hidden=!$("howText").hidden;$("materialText").hidden=true};$("materialBtn").onclick=()=>{$("materialText").hidden=!$("materialText").hidden;$("howText").hidden=true};
+$("pauseBtn").onclick=()=>{if(!turnActive)return;paused=!paused;$("pauseBtn").textContent=paused?"LANJUTKAN":"JEDA";$("mission").textContent=paused?"Permainan dijeda. Tekan LANJUTKAN untuk bermain kembali.":levels[level].mission;};
+$("restartTurnBtn").onclick=()=>{if(!turnActive)return;if(confirm("Ulangi giliran kelompok ini? Skor kelompok tetap tersimpan.")){beginTurn()}};
+$("playAgainBtn").onclick=()=>{scores=[0,0];team=0;resetGame()};$("menuBtn").onclick=()=>{clearInterval(timerId);turnActive=false;showScreen("startScreen")};
+})();
+</script>
+</body>
+</html>
